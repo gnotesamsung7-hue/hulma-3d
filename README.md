@@ -9,7 +9,7 @@ The Android app is a **Trusted Web Activity**: an installable app with its own i
 | Folder / file | What it is |
 |---|---|
 | `web/` | The app itself (`index.html`), plus icons, `manifest.webmanifest` and `sw.js` for offline use |
-| `app/` | The Android shell. `hulma-signing.keystore` is the fixed key, so new builds install over old ones |
+| `app/` | The Android shell. The fixed signing key is kept in the 4 `ANDROID_…` secrets in **Settings → Secrets and variables → Actions** (never in the repo), so new builds install over old ones |
 | `.github/workflows/build.yml` | Builds the APK, publishes it as a release, and puts `web/` on GitHub Pages |
 | `workflow-copy.yml.txt` | The same workflow, in case Windows drops the `.github` folder when you upload |
 | `github-io-site/` | Two files for a *second* repo, only needed for full-screen mode (step 5) |
