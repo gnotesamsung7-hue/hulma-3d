@@ -26,12 +26,13 @@ android {
     }
 
     // One fixed key, so every new build installs over the old one.
+    // The key lives in GitHub Secrets; the workflow writes it to app/release.jks at build time.
     signingConfigs {
         fixed {
-            storeFile file('hulma-signing.keystore')
-            storePassword 'hulma3dkey'
-            keyAlias 'hulma'
-            keyPassword 'hulma3dkey'
+            storeFile file('release.jks')
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+            keyAlias System.getenv('KEY_ALIAS')
+            keyPassword System.getenv('KEY_PASSWORD')
         }
     }
 

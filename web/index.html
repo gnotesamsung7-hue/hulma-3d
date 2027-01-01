@@ -139,6 +139,12 @@ details li b{color:var(--ink);font-weight:500}
 .qrBox canvas{width:min(260px,70vw);height:auto;aspect-ratio:1;background:#fff;border-radius:14px;display:block}
 .qrBox span{font-size:12.5px;color:var(--mute)}
 #getApp svg{width:18px;height:18px}
+.ver{font:500 12px var(--mono);color:var(--accent);vertical-align:3px}
+.thumb.skipped canvas{opacity:.3}
+.thumb .sk{position:absolute;right:3px;bottom:3px;font:500 10px var(--mono);border:0;border-radius:4px;padding:2px 6px;background:#000c;color:#fff;cursor:pointer}
+.thumb.skipped .sk{background:var(--accent);color:var(--accent-ink)}
+.thumb .w{max-width:calc(100% - 44px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+a.btn{text-decoration:none;color:inherit}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -147,8 +153,9 @@ details li b{color:var(--ink);font-weight:500}
 <div class="app">
   <header>
     <svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#1c252d"/><path d="M17 6 27 11.5v11L17 28 7 22.5v-11z" fill="none" stroke="#ff7a2f" stroke-width="2.2" stroke-linejoin="round"/><path d="M7 11.5 17 17l10-5.5M17 17v11" fill="none" stroke="#3fd0c9" stroke-width="1.6" stroke-linejoin="round"/></svg>
-    <h1>Hulma 3D<small>Photos in, 3D model out. Photogrammetry on your phone.</small></h1>
-    <button class="btn" id="getApp" style="margin-left:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>Get the app</button>
+    <h1>Hulma 3D <span class="ver" id="ver"></span><small>Photos in, 3D model out. Photogrammetry on your phone.</small></h1>
+    <a class="btn ghost" id="guideLink" href="https://github.com/gnotesamsung7-hue/hulma-3d/blob/main/USER_GUIDE.md" target="_blank" rel="noopener" style="margin-left:auto">Guide</a>
+    <button class="btn" id="getApp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>Get the app</button>
   </header>
 
   <section class="view" aria-label="3D model viewer">
@@ -210,8 +217,9 @@ details li b{color:var(--ink);font-weight:500}
         <div class="row"><button class="btn primary" id="picBuild">Make 3D</button><span class="note" id="picStatus"></span></div>
         <div class="progress" aria-hidden="true"><i id="picBar"></i></div>
         <div class="result" id="picStats"></div>
+        <div class="qlink" id="picSizeOut"></div>
         <div class="two">
-          <div class="field"><label for="picHeight">Real height (cm)</label><input type="number" id="picHeight" min="0.5" max="500" step="0.5" value="15"></div>
+          <div class="field"><label for="picAxis">Size you know</label><div class="row" style="flex-wrap:nowrap"><select id="picAxis" style="width:auto"><option value="h" selected>Height</option><option value="w">Width</option></select><input type="number" id="picHeight" min="0.5" max="500" step="0.5" value="15" aria-label="Size in centimetres"><span class="note">cm</span></div></div>
           <div class="field"><label>&nbsp;</label><div class="row"><button class="btn" id="picAR" disabled>View in AR</button><button class="btn" id="picZip" disabled>Download (.zip)</button></div></div>
         </div>
       </div>
@@ -324,6 +332,7 @@ details li b{color:var(--ink);font-weight:500}
         <div class="field"><label for="shadow">Ignore shadows <output id="shadowO">65%</output></label><input type="range" id="shadow" min="0" max="100" value="65"></div>
       </div>
       <div class="note" id="maskSummary"></div>
+      <div class="row"><button class="btn" id="qaSheet">Save QA sheet (.png)</button><span class="note">One picture of every photo with its checks, handy for spotting bad shots.</span></div>
       <div class="grid" id="masks"></div>
     </div>
 
@@ -354,7 +363,7 @@ details li b{color:var(--ink);font-weight:500}
     <!-- 4 EXPORT -->
     <div class="pane" id="p4" role="tabpanel" aria-labelledby="t4">
       <div class="two">
-        <div class="field"><label for="height">Real height of the object (cm)</label><input type="number" id="height" min="0.5" max="500" step="0.5" value="10"></div>
+        <div class="field"><label for="sizeAxis">Size you know</label><div class="row" style="flex-wrap:nowrap"><select id="sizeAxis" style="width:auto"><option value="h" selected>Height</option><option value="w">Width</option><option value="d">Depth</option></select><input type="number" id="height" min="0.5" max="500" step="0.5" value="10" aria-label="Size in centimetres"><span class="note">cm</span></div></div>
         <div class="field"><label for="fname">File name</label><input type="text" id="fname" value="hulma-model" style="background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%"></div>
       </div>
       <div class="row">
@@ -362,8 +371,10 @@ details li b{color:var(--ink);font-weight:500}
         <button class="btn" id="zipBtn" disabled>Download 3D files (.zip)</button>
         <button class="btn" id="shotBtn" disabled>Save snapshot (.png)</button>
       </div>
+      <div class="qlink" id="sizeOut">Build a model to see its size.</div>
+      <div class="note">Measure one side of the real object with a ruler and enter it above. The other sides scale to match. Check them against the real object.</div>
       <div class="note" id="objArNote"></div>
-      <div class="note">The zip holds <b>model.glb</b> (real size in metres, for AR apps and Windows 3D Viewer), <b>model.obj</b> and <b>model.ply</b> with colours (Blender, MeshLab) and <b>model.stl</b> for 3D-printing slicers. OBJ/PLY/STL are in centimetres, scaled to the height above.</div>
+      <div class="note">The zip holds <b>model.glb</b> (real size in metres, for AR apps and Windows 3D Viewer), <b>model.obj</b> and <b>model.ply</b> with colours (Blender, MeshLab) and <b>model.stl</b> for 3D-printing slicers, plus <b>qa-report.json</b> with the photo and mesh checks. OBJ/PLY/STL are in centimetres, scaled to the size above.</div>
       <div class="callout">This builds the shape from the object's outline in every photo, so it captures the overall form well but fills in hollows like the inside of a cup or the gap under an arm. Solid, chunky objects scan best.</div>
     </div>
     </div>
@@ -381,6 +392,7 @@ details li b{color:var(--ink);font-weight:500}
           <button class="btn" id="qrShare">Share link</button>
           <button class="btn" id="qrCopy">Copy link</button>
           <button class="btn" id="qrSave">Save QR (.png)</button>
+          <a class="btn hidden" id="qrCard" href="qr-card.html" target="_blank" rel="noopener">Printable QR card</a>
         </div>
         <details>
           <summary>Installing the APK</summary>
@@ -880,8 +892,10 @@ H.reconstruct = async function (views, opt, progress) {
       maxAng = Math.max(maxAng, Math.hypot(x - I.cx, y - I.cy) / I.f);
   });
   const R = Math.min(dist * 0.8, Math.tan(Math.atan(maxAng)) * dist * 1.15);
-  const step = arc / (arc >= 360 ? n : Math.max(1, n - 1));
-  const camsFor = (el, dir) => intr.map((I, i) => H.makeCamera(dir * i * step, el, dist, I.f, I.w, I.h, I.cx, I.cy));
+  // opt.slots = photos in the full turn; views[i].slot = that photo's place in it (skipped photos keep the others' angles right)
+  const slots = opt.slots || n;
+  const step = arc / (arc >= 360 ? slots : Math.max(1, slots - 1));
+  const camsFor = (el, dir) => intr.map((I, i) => H.makeCamera(dir * (views[i].slot != null ? views[i].slot : i) * step, el, dist, I.f, I.w, I.h, I.cx, I.cy));
   const allowMiss = opt.allowMiss == null ? (n >= 12 ? 1 : 0) : opt.allowMiss;
 
   let el = opt.el, dir = opt.dir || 0, calib = null;
@@ -969,6 +983,82 @@ H.greyThumb = function (img) {
   const w = 48, h = 36, out = new Float32Array(w * h), small = H.resizeImg(img, w, h), D = small.data;
   for (let i = 0; i < w * h; i++) out[i] = 0.299 * D[i * 4] + 0.587 * D[i * 4 + 1] + 0.114 * D[i * 4 + 2];
   return out;
+};
+
+/* ---------- photo quality checks ---------- */
+/* sharpness = variance of the Laplacian on the grey image (inside box [x0,y0,x1,y1] if given) */
+H.sharpness = function (img, box) {
+  const w = img.width, h = img.height, D = img.data;
+  const x0 = Math.max(1, box ? box[0] : 1), y0 = Math.max(1, box ? box[1] : 1), x1 = Math.min(w - 2, box ? box[2] : w - 2), y1 = Math.min(h - 2, box ? box[3] : h - 2);
+  const g = i => 0.299 * D[i * 4] + 0.587 * D[i * 4 + 1] + 0.114 * D[i * 4 + 2];
+  let s = 0, s2 = 0, n = 0;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const i = y * w + x, l = 4 * g(i) - g(i - 1) - g(i + 1) - g(i - w) - g(i + w);
+    s += l; s2 += l * l; n++;
+  }
+  return n ? s2 / n - (s / n) ** 2 : 0;
+};
+/* fraction of the object's pixels that are blown out (near white) or crushed (near black) */
+H.clipping = function (img, mask) {
+  // object pixels near white / near black, plus how much of the whole frame is pure white or pure black
+  // (blown-out parts of the object match a white background and fall out of the cut-out, so both count)
+  const D = img.data, N = img.width * img.height; let n = 0, hi = 0, lo = 0, fHi = 0, fLo = 0;
+  for (let i = 0; i < N; i++) {
+    const Y = 0.299 * D[i * 4] + 0.587 * D[i * 4 + 1] + 0.114 * D[i * 4 + 2];
+    if (Y >= 252) fHi++; else if (Y <= 4) fLo++;
+    if (mask && !mask[i]) continue;
+    n++; if (Y >= 240) hi++; else if (Y <= 12) lo++;
+  }
+  return { bright: Math.max(n ? hi / n : 0, fHi / N > 0.6 ? 1 : 0), dark: Math.max(n ? lo / n : 0, fLo / N > 0.6 ? 1 : 0) };
+};
+/* Checks a photo set. photos: [{img, mask, bbox, f35}] in turn order.
+   Returns per-photo flags and which ones to skip: blurry / too bright / too dark photos are skipped,
+   unless that would drop more than maxSkip (20%) of the set, in which case nothing is skipped. */
+H.photoQA = function (photos, maxSkip) {
+  maxSkip = maxSkip == null ? 0.2 : maxSkip;
+  const n = photos.length, med = a => { const b = a.filter(v => v != null).sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
+  const res = photos.map(p => {
+    const c = H.clipping(p.img, p.mask);
+    return { sharp: H.sharpness(p.img, p.bbox), bright: c.bright, dark: c.dark, thumb: H.greyThumb(p.img), flags: [] };
+  });
+  const sMed = med(res.map(r => r.sharp)), fMed = med(photos.map(p => p.f35));
+  const cons = []; for (let i = 1; i < n; i++) cons.push(thumbDiff(res[i].thumb, res[i - 1].thumb));
+  const cMed = med(cons);
+  res.forEach((r, i) => {
+    if (r.sharp < 0.4 * sMed) r.flags.push('blurry');
+    if (r.bright > 0.3) r.flags.push('too bright');
+    if (r.dark > 0.3) r.flags.push('too dark');
+    if (i > 0 && cMed > 0 && cons[i - 1] < 0.2 * cMed && cons[i - 1] < 4) { r.flags.push('repeat'); r.repeatOf = i - 1; }
+    if (fMed && photos[i].f35 && Math.abs(photos[i].f35 - fMed) / fMed > 0.15) r.flags.push('lens');
+    r.bad = r.flags.some(f => f === 'blurry' || f === 'too bright' || f === 'too dark');
+    delete r.thumb;
+  });
+  const bad = res.filter(r => r.bad).length, limit = Math.floor(n * maxSkip);
+  const autoSkip = bad > 0 && bad <= limit;
+  res.forEach(r => { r.skip = autoSkip && r.bad; });
+  return { photos: res, bad, limit, autoSkip, tooMany: bad > limit, sharpMedian: sMed, lensMedian: fMed };
+};
+function thumbDiff(a, b) { let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length; }
+
+/* mesh health: open edges (holes), edges shared by 3+ faces, separate pieces */
+H.meshCheck = function (mesh) {
+  const I = mesh.idx, nv = mesh.wpos.length / 3, E = new Map();
+  for (let t = 0; t < I.length; t += 3) for (let e = 0; e < 3; e++) {
+    const a = I[t + e], b = I[t + (e + 1) % 3], k = a < b ? a * nv + b : b * nv + a;
+    E.set(k, (E.get(k) || 0) + 1);
+  }
+  let open = 0, nonManifold = 0; for (const c of E.values()) { if (c === 1) open++; else if (c > 2) nonManifold++; }
+  const par = new Int32Array(nv); for (let i = 0; i < nv; i++) par[i] = i;
+  const find = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+  for (let t = 0; t < I.length; t += 3) { const a = find(I[t]), b = find(I[t + 1]), c = find(I[t + 2]); par[b] = a; par[find(c)] = a; }
+  const roots = new Set(); for (let t = 0; t < I.length; t += 3) roots.add(find(I[t]));
+  return { triangles: I.length / 3, vertices: nv, openEdges: open, nonManifoldEdges: nonManifold, pieces: roots.size, watertight: open === 0 };
+};
+/* size of the mesh along x (width), y (height), z (depth), in its own units */
+H.meshExtent = function (mesh) {
+  const P = mesh.wpos, lo = [1e30, 1e30, 1e30], hi = [-1e30, -1e30, -1e30];
+  for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { const v = P[i + k]; if (v < lo[k]) lo[k] = v; if (v > hi[k]) hi[k] = v; }
+  return { w: hi[0] - lo[0], h: hi[1] - lo[1], d: hi[2] - lo[2] };
 };
 
 /* ---------- single picture -> 3D ---------- */
@@ -3714,6 +3804,8 @@ var qrcode = function() {
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
+const VERSION = '1.1.0';
+$('ver').textContent = 'v' + VERSION;
 const S = { photos: [], demo: false, target: 24, segDirty: true, result: null, busy: false,
   q: 96, center: 'global' };
 const PROC = 640; // processing size (long side)
@@ -3773,7 +3865,7 @@ async function addFiles(files, sort) {
   let bad = 0;
   for (let i = 0; i < list.length; i++) {
     $('photoCount').textContent = 'Reading photo ' + (i + 1) + ' of ' + list.length + '…';
-    try { S.photos.push(await loadFile(list[i])); } catch (e) { bad++; }
+    try { S.photos.push(await loadFile(list[i])); S.fromVideo = false; } catch (e) { bad++; }
     await Hulma.tick();
   }
   if (bad) toast(bad + ' photo(s) could not be read. Use JPEG or PNG.');
@@ -3782,7 +3874,7 @@ async function addFiles(files, sort) {
 $('camIn').addEventListener('change', e => { addFiles(e.target.files, false); e.target.value = ''; });
 $('galIn').addEventListener('change', e => { addFiles(e.target.files, true); e.target.value = ''; });
 function clearAll(silent) {
-  S.photos = []; S.demo = false; S.segDirty = true; S.result = null;
+  S.photos = []; S.demo = false; S.segDirty = true; S.result = null; S.qa = null; S.fromVideo = false;
   if (S.mode === 'object') viewer.setMesh(null); setResult(null); renderPhotos(); $('masks').innerHTML = ''; $('maskSummary').textContent = '';
   if (!silent) toast('Cleared. Take your first photo.');
 }
@@ -3836,7 +3928,23 @@ async function runSegment() {
     S.photos[i].seg = Hulma.segment(S.photos[i].img, o);
     if (i % 3 === 2) { await Hulma.tick(); if (my !== segRun) return; }
   }
-  S.segDirty = false; renderMasks();
+  S.segDirty = false; runQA(); renderMasks();
+}
+/* photo quality checks: blur, exposure, repeats, lens (skipped photos keep their place in the turn) */
+function runQA() {
+  S.qa = Hulma.photoQA(S.photos.map(p => ({ img: p.img, mask: p.seg.mask, bbox: p.seg.bbox, f35: p.f35 })));
+  S.photos.forEach((p, i) => { p.qa = S.qa.photos[i]; });
+}
+const isSkipped = p => p.force ? p.force === 'skip' : !!(p.qa && p.qa.skip);
+function qaSummary() {
+  if (!S.qa) return '';
+  const n = S.photos.length, sk = S.photos.filter(isSkipped).length, rep = S.photos.filter(p => p.qa && p.qa.flags.includes('repeat')).length, lens = S.photos.filter(p => p.qa && p.qa.flags.includes('lens')).length;
+  let t = '<b>Photo check:</b> ' + (n - sk) + ' of ' + n + ' photos will be used';
+  t += sk ? ', ' + sk + ' skipped (' + Math.round(100 * sk / n) + '%). Skipped photos keep their place in the turn, so the angles stay right.' : '.';
+  if (S.qa.tooMany) t += ' <b>' + S.qa.bad + ' photos are blurry or badly lit, more than the 20% Hulma will skip on its own</b>, so none were skipped. Retaking them gives a better model.';
+  if (rep) t += ' ' + rep + ' photo(s) look like a <b>repeat</b> of the one before. If you took the same spot twice, remove the extra one in step 1.';
+  if (lens) t += ' ' + lens + ' photo(s) used a <b>different lens</b> from the rest. Use one lens for the whole set.';
+  return t + ' Tap <b>Skip</b> or <b>Use</b> on a photo to change it.';
 }
 function renderMasks() {
   const g = $('masks'); g.innerHTML = ''; let warn = 0;
@@ -3853,13 +3961,46 @@ function renderMasks() {
     c.getContext('2d').putImageData(out, 0, 0);
     const frac = sg.area / (w * h);
     const why = !sg.area ? 'empty' : sg.touches ? 'edge' : frac > 0.6 ? 'too big' : frac < 0.01 ? 'tiny' : '';
-    const d = document.createElement('div'); d.className = 'thumb' + (why ? ' warn' : '');
-    d.appendChild(c); d.insertAdjacentHTML('beforeend', '<span class="n">' + (i + 1) + '</span>' + (why ? '<span class="w">' + why + '</span>' : ''));
+    const flags = (why ? [why] : []).concat(p.qa ? p.qa.flags : []), skipped = isSkipped(p);
+    const d = document.createElement('div'); d.className = 'thumb' + (flags.length ? ' warn' : '') + (skipped ? ' skipped' : '');
+    d.appendChild(c); d.insertAdjacentHTML('beforeend', '<span class="n">' + (i + 1) + '</span>' + (flags.length ? '<span class="w">' + flags.join(', ') + '</span>' : '') +
+      '<button class="sk" aria-label="' + (skipped ? 'Use' : 'Skip') + ' photo ' + (i + 1) + '">' + (skipped ? 'Use' : 'Skip') + '</button>');
+    d.querySelector('.sk').addEventListener('click', e => { e.stopPropagation(); p.force = isSkipped(p) ? 'use' : 'skip'; renderMasks(); });
     d.addEventListener('click', () => d.classList.toggle('big'));
     if (why) warn++; g.appendChild(d);
   });
-  $('maskSummary').innerHTML = warn ? '<b>' + warn + ' photo(s) flagged.</b> "edge" means the cut-out touches the photo border (background leaking in, or object out of frame). Raise the difference or shadow slider, or retake those.' : 'All cut-outs look reasonable. Check that each shows the whole object.';
+  $('maskSummary').innerHTML = (warn ? '<b>' + warn + ' cut-out(s) flagged.</b> "edge" means the cut-out touches the photo border (background leaking in, or object out of frame). Raise the difference or shadow slider, or retake those.' : 'All cut-outs look reasonable. Check that each shows the whole object.') + '<br>' + qaSummary();
 }
+
+/* QA sheet: every photo in one labelled picture */
+$('qaSheet').addEventListener('click', async () => {
+  if (!S.photos.length) { toast('Add photos first.'); return; }
+  if (S.segDirty) await runSegment();
+  if (!S.qa) runQA();
+  const n = S.photos.length, cols = Math.min(6, n), cw = 240, ch = 180, lab = 46, pad = 10, head = 96;
+  const rows = Math.ceil(n / cols), W = cols * (cw + pad) + pad, H = head + rows * (ch + lab + pad) + pad;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  g.fillStyle = '#0e1317'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#e7edf1'; g.font = '600 26px "IBM Plex Sans", sans-serif'; g.fillText('Hulma 3D photo check  v' + VERSION, pad, 38);
+  const sk = S.photos.filter(isSkipped).length;
+  g.fillStyle = '#8b9aa7'; g.font = '17px "IBM Plex Sans", sans-serif';
+  g.fillText(new Date().toLocaleString() + '   ·   ' + (n - sk) + ' of ' + n + ' used' + (sk ? ', ' + sk + ' skipped' : '') + (S.qa.tooMany ? '   ·   too many bad photos to skip (over 20%)' : '') + (S.qa.lensMedian ? '   ·   lens ' + S.qa.lensMedian + 'mm' : ''), pad, 70);
+  const tmp = document.createElement('canvas');
+  S.photos.forEach((p, i) => {
+    const x = pad + (i % cols) * (cw + pad), y = head + Math.floor(i / cols) * (ch + lab + pad);
+    tmp.width = p.img.width; tmp.height = p.img.height; tmp.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(p.img.data), p.img.width, p.img.height), 0, 0);
+    const s = Math.min(cw / p.img.width, ch / p.img.height), dw = p.img.width * s, dh = p.img.height * s;
+    g.fillStyle = '#000'; g.fillRect(x, y, cw, ch); g.drawImage(tmp, x + (cw - dw) / 2, y + (ch - dh) / 2, dw, dh);
+    const skipped = isSkipped(p), flags = p.qa ? p.qa.flags : [];
+    if (skipped) { g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x, y, cw, ch); g.fillStyle = '#ff7a2f'; g.font = '700 22px "IBM Plex Sans", sans-serif'; g.fillText('SKIPPED', x + 12, y + ch - 14); }
+    g.fillStyle = '#1c252d'; g.fillRect(x, y + ch, cw, lab);
+    g.fillStyle = '#e7edf1'; g.font = '600 16px "IBM Plex Mono", monospace'; g.fillText('#' + (i + 1), x + 8, y + ch + 20);
+    g.fillStyle = '#8b9aa7'; g.font = '14px "IBM Plex Mono", monospace'; g.fillText('sharp ' + (p.qa ? Math.round(p.qa.sharp) : '-'), x + 60, y + ch + 20);
+    g.fillStyle = flags.length ? '#f2c14e' : '#5ad17a'; g.font = '14px "IBM Plex Sans", sans-serif';
+    g.fillText(flags.length ? flags.join(', ') : 'OK', x + 8, y + ch + 39);
+  });
+  c.toBlob(b => b && saveFile('hulma-qa-sheet.png', b), 'image/png');
+});
 
 /* ---------- build ---------- */
 function segBtns(id, key) {
@@ -3881,12 +4022,15 @@ async function build() {
   const st = (t, p) => { $('buildStatus').textContent = t; $('bar').style.width = Math.round((p || 0) * 100) + '%'; };
   try {
     st('Cutting out photos…', 0.01); await Hulma.tick();
-    if (S.segDirty) { const o = segOpts(); for (const p of S.photos) { p.seg = Hulma.segment(p.img, o); await Hulma.tick(); } S.segDirty = false; renderMasks(); }
+    if (S.segDirty) { const o = segOpts(); for (const p of S.photos) { p.seg = Hulma.segment(p.img, o); await Hulma.tick(); } S.segDirty = false; runQA(); renderMasks(); }
+    if (!S.qa) runQA();
     const lens = $('lens').value, strict = $('strict').value, el = $('elMode').value;
-    const views = S.photos.map(p => ({ img: p.img, mask: p.seg.mask, bbox: p.seg.bbox, f35: lens === 'auto' ? (p.f35 || 26) : +lens }));
+    const views = S.photos.map((p, i) => ({ img: p.img, mask: p.seg.mask, bbox: p.seg.bbox, f35: lens === 'auto' ? (p.f35 || 26) : +lens, slot: i })).filter((v, i) => !isSkipped(S.photos[i]));
+    if (views.length < 6) throw new Error('Only ' + views.length + ' photos are left after skipping. Tap Use on some photos in step 2, or retake the blurry ones.');
     const t0 = performance.now();
-    const res = await Hulma.reconstruct(views, { N: S.q, el: el === 'auto' ? null : +el, dir: +$('dir').value, center: S.center, allowMiss: strict === 'auto' ? null : +strict }, st);
+    const res = await Hulma.reconstruct(views, { N: S.q, el: el === 'auto' ? null : +el, dir: +$('dir').value, center: S.center, allowMiss: strict === 'auto' ? null : +strict, slots: S.photos.length }, st);
     res.ms = performance.now() - t0; S.result = res;
+    res.used = views.length; res.total = S.photos.length; res.check = Hulma.meshCheck(res.mesh);
     if (S.mode === 'object') viewer.setMesh(res.mesh, res.cams);
     setResult(res);
     st('Done in ' + (res.ms / 1000).toFixed(1) + ' s', 1);
@@ -3896,14 +4040,16 @@ async function build() {
 $('buildBtn').addEventListener('click', build);
 function setResult(r) {
   $('zipBtn').disabled = $('shotBtn').disabled = $('objAR').disabled = !r;
-  if (!r) { $('result').innerHTML = ''; $('resultNote').textContent = ''; $('vbadge').textContent = 'No model yet'; $('vstats').textContent = ''; return; }
+  if (!r) { $('result').innerHTML = ''; $('resultNote').textContent = ''; $('sizeOut').textContent = 'Build a model to see its size.'; $('vbadge').textContent = 'No model yet'; $('vstats').textContent = ''; return; }
   const fit = r.coverage, cls = fit > 0.85 ? 'good' : fit > 0.7 ? 'ok' : 'bad', lab = cls === 'good' ? 'good' : cls === 'ok' ? 'fair' : 'poor';
   const nv = r.mesh.pos.length / 3, nt = r.mesh.idx.length / 3;
   $('result').innerHTML =
     '<div class="kv"><span>Silhouette fit</span><strong>' + Math.round(fit * 100) + '%</strong><span class="pill ' + cls + '">' + lab + '</span></div>' +
     '<div class="kv"><span>Camera height</span><strong>' + Math.round(r.el) + '°</strong></div>' +
     '<div class="kv"><span>Turn direction</span><strong>' + (r.dir > 0 ? 'CCW' : 'CW') + '</strong></div>' +
-    '<div class="kv"><span>Triangles</span><strong>' + nt.toLocaleString() + '</strong></div>';
+    '<div class="kv"><span>Triangles</span><strong>' + nt.toLocaleString() + '</strong></div>' +
+    '<div class="kv"><span>Photos used</span><strong>' + r.used + ' of ' + r.total + '</strong></div>' + meshCheckHTML(r.check);
+  updateSize();
   $('resultNote').textContent = cls === 'good' ? 'The shape agrees with your photos. Spin it around, then export in step 4.' :
     'The shape only partly agrees with the photos. Try: fix flagged cut-outs in step 2, set the turn direction or camera height by hand, or switch "How you shot it".';
   if (S.mode !== 'object') return;
@@ -3911,13 +4057,44 @@ function setResult(r) {
   $('vstats').textContent = nv.toLocaleString() + ' pts · ' + S.photos.length + ' photos';
 }
 
+function meshCheckHTML(c) {
+  if (!c) return '';
+  return '<div class="kv"><span>Sealed (no holes)</span><strong>' + (c.watertight ? 'Yes' : c.openEdges + ' gaps') + '</strong><span class="pill ' + (c.watertight ? 'good' : 'ok') + '">' + (c.watertight ? 'print-ready shape' : 'check before printing') + '</span></div>' +
+    '<div class="kv"><span>Loose pieces</span><strong>' + c.pieces + '</strong><span class="pill ' + (c.pieces === 1 ? 'good' : 'ok') + '">' + (c.pieces === 1 ? 'one piece' : 'extra bits') + '</span></div>' +
+    (c.nonManifoldEdges ? '<div class="kv"><span>Pinched edges</span><strong>' + c.nonManifoldEdges + '</strong><span class="pill ok">minor</span></div>' : '');
+}
+/* real-world size: scale from whichever size the user knows (height, width or depth) */
+function sizeFrom(mesh, axisId, valId) {
+  const e = Hulma.meshExtent(mesh), axis = $(axisId).value, v = Math.max(0.1, +$(valId).value || 10), k = v / Math.max(1e-9, e[axis]);
+  return { w: e.w * k, d: e.d * k, h: e.h * k, axis, value: v };
+}
+const sizeText = z => z.w.toFixed(1) + ' wide × ' + z.d.toFixed(1) + ' deep × ' + z.h.toFixed(1) + ' tall (cm)';
+function updateSize() { if (S.result) $('sizeOut').textContent = 'Model size: ' + sizeText(sizeFrom(S.result.mesh, 'sizeAxis', 'height')); }
+['sizeAxis', 'height'].forEach(id => $(id).addEventListener('input', updateSize));
+/* qa-report.json that goes in every zip */
+function qaReport(kind, mesh, z, extra) {
+  return JSON.stringify(Object.assign({
+    app: 'Hulma 3D', version: VERSION, created: new Date().toISOString(), kind,
+    units: 'OBJ/PLY/STL in centimetres, GLB in metres', size_cm: { width: +z.w.toFixed(2), depth: +z.d.toFixed(2), height: +z.h.toFixed(2) },
+    scaled_from: z.axis === 'h' ? 'height' : z.axis === 'w' ? 'width' : 'depth', scaled_value_cm: z.value,
+    mesh: Hulma.meshCheck(mesh)
+  }, extra), null, 2);
+}
+
 /* ---------- export ---------- */
 $('zipBtn').addEventListener('click', async () => {
   const r = S.result; if (!r) return;
-  const h = Math.max(0.1, +$('height').value || 10), base = ($('fname').value || 'hulma-model').replace(/[^\w\-]+/g, '-');
+  const z = sizeFrom(r.mesh, 'sizeAxis', 'height'), h = z.h, base = ($('fname').value || 'hulma-model').replace(/[^\w\-]+/g, '-');
   $('zipBtn').disabled = true; toast('Packing files…'); await Hulma.tick();
-  const readme = 'Hulma 3D export\n\nmodel.glb  real-size mesh in metres with colours (AR apps, Windows 3D Viewer, Blender, model-viewer)\nmodel.obj  mesh with per-vertex colours (Blender, MeshLab, most 3D viewers)\nmodel.ply  same mesh, binary, with colours\nmodel.stl  for 3D printing slicers (no colour)\n\nUnits: centimetres. Object height: ' + h + ' cm.\nPhotos used: ' + S.photos.length + '. Camera height ' + Math.round(r.el) + ' deg. Silhouette fit ' + Math.round(r.coverage * 100) + '%.\n';
-  const zip = Hulma.zip([{ name: 'model.glb', data: Hulma.toGLB(Hulma.finalMesh(r.mesh, h / 100)) }, { name: 'model.obj', data: Hulma.toOBJ(r.mesh, h) }, { name: 'model.ply', data: Hulma.toPLY(r.mesh, h) }, { name: 'model.stl', data: Hulma.toSTL(r.mesh, h) }, { name: 'README.txt', data: readme }]);
+  const readme = 'Hulma 3D export\n\nmodel.glb  real-size mesh in metres with colours (AR apps, Windows 3D Viewer, Blender, model-viewer)\nmodel.obj  mesh with per-vertex colours (Blender, MeshLab, most 3D viewers)\nmodel.ply  same mesh, binary, with colours\nmodel.stl  for 3D printing slicers (no colour)\nqa-report.json  photo checks, mesh checks and size\n\nUnits: centimetres. Size: ' + sizeText(z) + '.\nPhotos used: ' + r.used + ' of ' + r.total + '. Camera height ' + Math.round(r.el) + ' deg. Silhouette fit ' + Math.round(r.coverage * 100) + '%.\n';
+  const report = qaReport('object from ' + (S.fromVideo ? 'video frames' : 'photos'), r.mesh, z, {
+    photos_total: r.total, photos_used: r.used,
+    skipped: S.photos.map((p, i) => isSkipped(p) ? { photo: i + 1, reasons: p.force === 'skip' ? ['skipped by you'] : p.qa.flags } : null).filter(Boolean),
+    flagged: S.photos.map((p, i) => p.qa && p.qa.flags.length ? { photo: i + 1, flags: p.qa.flags, sharpness: Math.round(p.qa.sharp) } : null).filter(Boolean),
+    lens_35mm_median: S.qa ? S.qa.lensMedian || null : null, camera_height_deg: Math.round(r.el), turn_direction: r.dir > 0 ? 'counter-clockwise' : 'clockwise',
+    silhouette_fit: +r.coverage.toFixed(3), detail_grid: r.N
+  });
+  const zip = Hulma.zip([{ name: 'model.glb', data: Hulma.toGLB(Hulma.finalMesh(r.mesh, h / 100)) }, { name: 'model.obj', data: Hulma.toOBJ(r.mesh, h) }, { name: 'model.ply', data: Hulma.toPLY(r.mesh, h) }, { name: 'model.stl', data: Hulma.toSTL(r.mesh, h) }, { name: 'qa-report.json', data: report }, { name: 'README.txt', data: readme }]);
   await saveFile(base + '.zip', new Blob([zip], { type: 'application/zip' }));
   $('zipBtn').disabled = false;
 });
@@ -4392,7 +4569,7 @@ $('placeAR').addEventListener('click', async () => {
 });
 $('objAR').addEventListener('click', async () => {
   const r = S.result; if (!r || arBlocked() || XRM.active()) return;
-  const h = Math.max(0.1, +$('height').value || 10) / 100, g = Hulma.finalMesh(r.mesh, h);
+  const h = sizeFrom(r.mesh, 'sizeAxis', 'height').h / 100, g = Hulma.finalMesh(r.mesh, h);
   try { await XRM.startView({ kind: 'mesh', pos: g.pos, nrm: g.nrm, col: g.col, idx: g.idx, defaultScale: 1, miniScale: Math.min(1, 0.25 / h) }); } catch (e) { toast(e.message); }
 });
 $('placeZip').addEventListener('click', async () => {
@@ -4460,12 +4637,19 @@ async function useTurn(r) {
 async function extractFrames() {
   const N = S.target, a = VID.start, b = VID.end;
   if (S.demo) clearAll(true); S.photos = []; S.result = null;
+  const step = (b - a) / N, d = step / 4;
   for (let k = 0; k < N; k++) {
-    const t = a + k * (b - a) / N, f = await frameAt(t);
-    S.photos.push({ name: 'frame-' + (k + 1) + '.jpg', img: f.img, thumb: thumbURL(f.canvas), f35: VIDEO_F35 });
-    vidStatus('Taking frame ' + (k + 1) + ' of ' + N + '…');
+    // try the frame at this spot and four close neighbours (within a quarter step), keep the sharpest
+    const t = a + k * step; let best = null, bs = -1;
+    for (const tt of [t, t - d / 2, t + d / 2, t - d, t + d]) {
+      if (tt < a || tt >= b) continue;
+      const f = await frameAt(tt), sh = Hulma.sharpness(f.img);
+      if (sh > bs) { bs = sh; best = f; }
+    }
+    S.photos.push({ name: 'frame-' + (k + 1) + '.jpg', img: best.img, thumb: thumbURL(best.canvas), f35: VIDEO_F35 });
+    vidStatus('Taking frame ' + (k + 1) + ' of ' + N + ' (sharpest of 5)…');
   }
-  S.segDirty = true; S.demo = false; renderPhotos();
+  S.segDirty = true; S.demo = false; S.fromVideo = true; S.qa = null; renderPhotos();
   if ($('lens').value === 'auto') lensLabel();
   showTab('p1'); build();
 }
@@ -4664,7 +4848,8 @@ function showPicStats() {
   const m = PIC.mesh; $('picAR').disabled = $('picZip').disabled = !m;
   if (!m) { $('picStats').innerHTML = ''; return; }
   $('picStats').innerHTML = '<div class="kv"><span>Method</span><strong>' + (PIC.method === 'puff' ? 'Puff up' : 'AI depth') + '</strong></div>' +
-    '<div class="kv"><span>Triangles</span><strong>' + (m.idx.length / 3).toLocaleString() + '</strong></div>';
+    '<div class="kv"><span>Triangles</span><strong>' + (m.idx.length / 3).toLocaleString() + '</strong></div>' + meshCheckHTML(Hulma.meshCheck(m));
+  updatePicSize();
   if (S.mode === 'pic') { $('vbadge').textContent = PIC.demo ? 'Example picture model' : 'Your picture model'; $('vstats').textContent = (m.wpos.length / 3).toLocaleString() + ' pts · 1 picture'; }
 }
 function showPic() {
@@ -4698,14 +4883,22 @@ async function picFromFile(file) {
 $('picIn').addEventListener('change', e => { picFromFile(e.target.files[0]); e.target.value = ''; });
 $('picCam').addEventListener('change', e => { picFromFile(e.target.files[0]); e.target.value = ''; });
 $('picBuild').addEventListener('click', buildPic);
-$('picAR').addEventListener('click', () => PIC.mesh && meshAR(PIC.mesh, +$('picHeight').value || 15));
-$('picZip').addEventListener('click', () => PIC.mesh && zipMesh(PIC.mesh, +$('picHeight').value || 15, PIC.demo ? 'hulma-example-picture' : 'hulma-picture', 'Made from one picture (' + (PIC.method === 'puff' ? 'Puff up' : 'AI depth') + ').'));
+$('picAR').addEventListener('click', () => PIC.mesh && meshAR(PIC.mesh, sizeFrom(PIC.mesh, 'picAxis', 'picHeight').h));
+$('picZip').addEventListener('click', () => {
+  if (!PIC.mesh) return;
+  const z = sizeFrom(PIC.mesh, 'picAxis', 'picHeight'), how = PIC.method === 'puff' ? 'Puff up' : 'AI depth';
+  zipMesh(PIC.mesh, z.h, PIC.demo ? 'hulma-example-picture' : 'hulma-picture', 'Made from one picture (' + how + '). Size: ' + sizeText(z) + '.', qaReport('object from one picture', PIC.mesh, z, { method: how }));
+});
+function updatePicSize() { if (PIC.mesh) $('picSizeOut').textContent = 'Model size: ' + sizeText(sizeFrom(PIC.mesh, 'picAxis', 'picHeight')); }
+['picAxis', 'picHeight'].forEach(id => $(id).addEventListener('input', updatePicSize));
 
 /* shared mesh export + AR (object and picture modes) */
-async function zipMesh(mesh, hcm, base, note) {
+async function zipMesh(mesh, hcm, base, note, report) {
   const h = Math.max(0.1, hcm || 10); toast('Packing files…'); await Hulma.tick();
-  const readme = 'Hulma 3D export\n\nmodel.glb  real-size mesh in metres with colours (AR apps, Windows 3D Viewer, Blender, model-viewer)\nmodel.obj  mesh with per-vertex colours (Blender, MeshLab)\nmodel.ply  same mesh, binary, with colours\nmodel.stl  for 3D printing slicers (no colour)\n\nUnits: centimetres (GLB in metres). Object height: ' + h + ' cm.\n' + (note || '') + '\n';
-  const zip = Hulma.zip([{ name: 'model.glb', data: Hulma.toGLB(Hulma.finalMesh(mesh, h / 100)) }, { name: 'model.obj', data: Hulma.toOBJ(mesh, h) }, { name: 'model.ply', data: Hulma.toPLY(mesh, h) }, { name: 'model.stl', data: Hulma.toSTL(mesh, h) }, { name: 'README.txt', data: readme }]);
+  const readme = 'Hulma 3D export\n\nmodel.glb  real-size mesh in metres with colours (AR apps, Windows 3D Viewer, Blender, model-viewer)\nmodel.obj  mesh with per-vertex colours (Blender, MeshLab)\nmodel.ply  same mesh, binary, with colours\nmodel.stl  for 3D printing slicers (no colour)\n' + (report ? 'qa-report.json  mesh checks and size\n' : '') + '\nUnits: centimetres (GLB in metres). Object height: ' + h.toFixed(1) + ' cm.\n' + (note || '') + '\n';
+  const files = [{ name: 'model.glb', data: Hulma.toGLB(Hulma.finalMesh(mesh, h / 100)) }, { name: 'model.obj', data: Hulma.toOBJ(mesh, h) }, { name: 'model.ply', data: Hulma.toPLY(mesh, h) }, { name: 'model.stl', data: Hulma.toSTL(mesh, h) }, { name: 'README.txt', data: readme }];
+  if (report) files.splice(4, 0, { name: 'qa-report.json', data: report });
+  const zip = Hulma.zip(files);
   await saveFile(base.replace(/[^\w\-]+/g, '-') + '.zip', new Blob([zip], { type: 'application/zip' }));
 }
 async function meshAR(mesh, hcm) {
@@ -4789,6 +4982,7 @@ document.fonts && document.fonts.ready.then(drawQR);
 
 /* installable web app + offline copy, only on the hosted site (not inside the Claude preview) */
 if (!XRM.framed && location.protocol === 'https:') {
+  $('qrCard').classList.remove('hidden');
   const add = (rel, href) => { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); };
   add('manifest', 'manifest.webmanifest'); add('apple-touch-icon', 'icon-192.png'); add('icon', 'icon-192.png');
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });

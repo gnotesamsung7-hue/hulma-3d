@@ -1,0 +1,9 @@
+# Signing keys and secrets never go in this public repo (they live in GitHub Secrets)
+*.jks
+*.keystore
+.env
+secrets*
+
+# Build output
+build/
+.gradle/
