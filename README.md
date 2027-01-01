@@ -1,6 +1,8 @@
 # Hulma 3D (Android app + web app)
 
-Photos in, 3D model out. Object scanning from photos, place scanning with the phone's depth sensor, and AR viewing.
+Photos in, 3D model out. Object scanning from photos or video, one-picture 3D, place scanning with the phone's depth sensor, and AR viewing.
+
+**How to use the app:** see [USER_GUIDE.md](USER_GUIDE.md). Project decisions and setup details: [NOTES.md](NOTES.md).
 
 The Android app is a **Trusted Web Activity**: an installable app with its own icon that runs the Hulma page inside Chrome. That's what lets web AR and the depth scanner work. A plain WebView app can't do AR.
 
@@ -8,8 +10,8 @@ The Android app is a **Trusted Web Activity**: an installable app with its own i
 
 | Folder / file | What it is |
 |---|---|
-| `web/` | The app itself (`index.html`), plus icons, `manifest.webmanifest` and `sw.js` for offline use |
-| `app/` | The Android shell. `hulma-signing.keystore` is the fixed key, so new builds install over old ones |
+| `web/` | The app itself (`index.html`), the printable `qr-card.html`, icons, `manifest.webmanifest` and `sw.js` for offline use |
+| `app/` | The Android shell. It is signed with a key kept in **GitHub Secrets**, never in this repo |
 | `.github/workflows/build.yml` | Builds the APK, publishes it as a release, and puts `web/` on GitHub Pages |
 | `workflow-copy.yml.txt` | The same workflow, in case Windows drops the `.github` folder when you upload |
 | `github-io-site/` | Two files for a *second* repo, only needed for full-screen mode (step 5) |
@@ -20,14 +22,15 @@ The Android app is a **Trusted Web Activity**: an installable app with its own i
 2. Unzip, open the `hulma-3d` folder, and drag **everything inside it** into **Add file → Upload files**. Commit.
 3. Open the **Actions** tab. If it says **Get started** instead of showing a run, Windows dropped the `.github` folder:
    click **set up a workflow yourself**, name the file `build.yml`, paste in everything from `workflow-copy.yml.txt`, and commit.
-4. Go to **Settings → Pages** and set **Source** to **GitHub Actions**. Then in **Actions**, re-run the workflow (or push any change).
+4. Add the four signing secrets (see **Signing key** in [NOTES.md](NOTES.md)). Without them the APK build stops with "KEYSTORE_BASE64 secret is missing".
+5. Go to **Settings → Pages** and set **Source** to **GitHub Actions**. Then in **Actions**, re-run the workflow (or push any change).
    A run takes about 5 minutes. When it's green you have:
    - Web app: https://gnotesamsung7-hue.github.io/hulma-3d/
    - Android app: https://github.com/gnotesamsung7-hue/hulma-3d/releases/latest/download/hulma-3d.apk
 
    The QR codes in the app (bottom section, **Get the app**) point to those two links. The "latest" link always gives the newest build, so printed QR codes keep working.
 
-5. **Optional: full-screen mode.** Without this, the app shows a slim Chrome address bar at the top. Everything still works.
+6. **Optional: full-screen mode.** Without this, the app shows a slim Chrome address bar at the top. Everything still works.
    To remove it, Android needs proof that you own both the app and the website:
    1. Create a repo named exactly `gnotesamsung7-hue.github.io` (skip if you already have it).
    2. In that repo click **Add file → Create new file**, type `.nojekyll` as the name, leave it empty, commit.

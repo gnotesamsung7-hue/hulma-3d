@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.markdave.hulma3d",
+      "sha256_cert_fingerprints": [
+        "B8:DF:EA:B5:C0:4E:CF:2A:DA:0E:FE:4C:16:12:06:EC:56:EC:88:64:05:21:09:C4:AA:7C:FB:EE:C2:2B:07:F2"
+      ]
+    }
+  }
+]
